@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>比赛赛车场赛车</title>
+<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="race3d/race3d.css?v=1">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="logo">🏁 比赛赛车场赛车</div>
+  <div class="trophy-box">🏆 <span id="trophy-count">0</span></div>
+</header>
+
+<!-- ═══════════ 车库 / 商店 ═══════════ -->
+<section id="screen-garage" class="screen active">
+  <h2 class="section-title">🚗 选你的赛车</h2>
+  <div id="my-cars" class="car-grid"></div>
+
+  <h2 class="section-title" id="repair-station">🔧 汽车修理站</h2>
+  <div id="repair-list" class="repair-list"></div>
+
+  <h2 class="section-title">😎 给对手选一台车</h2>
+  <div id="opp-cars" class="opp-row"></div>
+
+  <h2 class="section-title">🗺️ 选择地图</h2>
+  <div id="track-maps" class="map-grid"></div>
+
+  <div class="start-wrap">
+    <button id="btn-to-draw" class="big-btn">🏁 开始比赛！</button>
+  </div>
+</section>
+
+<!-- ═══════════ 比赛 ═══════════ -->
+<section id="screen-race" class="screen">
+  <div id="race3d-stage" class="race3d-stage" hidden></div>
+  <div id="legacy-race">
+  <div id="race-scene">
+    <div class="sky">
+      <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+      <div class="city"></div>
+    </div>
+    <div id="race-track">
+      <svg id="track-svg"></svg>
+      <div id="weather-layer"></div>
+      <div class="finish-line"></div>
+      <div id="obstacle-layer"></div>
+      <div class="racer" id="racer-you">
+        <div class="flame">🔥</div>
+        <div class="car-holder"></div>
+        <div class="racer-tag you">你 · <span class="tag-engine"></span></div>
+      </div>
+      <div class="racer" id="racer-opp">
+        <div class="flame">🔥</div>
+        <div class="car-holder"></div>
+        <div class="racer-tag opp">对手 · <span class="tag-engine"></span></div>
+      </div>
+    </div>
+    <div id="countdown"></div>
+  </div>
+  <div class="boost-bar">
+    <button id="steer-left" class="steer-btn" type="button" aria-label="向左">←</button>
+    <button id="boost-you" class="boost-btn you">💨 我加速！<small>(按 A 键)</small></button>
+    <button id="steer-right" class="steer-btn" type="button" aria-label="向右">→</button>
+    <button id="boost-opp" class="boost-btn opp">💨 对手加速！<small>(按 L 键)</small></button>
+  </div>
+  <div class="race-tip">💡 连点加速按钮冲刺！泥地越野段会拖慢普通跑车，越野车更稳！</div>
+  </div>
+</section>
+
+<!-- ═══════════ 结果弹窗 ═══════════ -->
+<div id="modal" class="hidden">
+  <div class="modal-card">
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════ 3D 展厅 ═══════════ -->
+<div id="viewer3d" class="hidden">
+  <div class="viewer3d-card">
+    <div class="viewer3d-head">
+      <div class="viewer3d-title">🧊 法拉利 F40 · 3D 展厅</div>
+      <button id="viewer3d-close">✕</button>
+    </div>
+    <div id="viewer3d-canvas"></div>
+    <div class="viewer3d-hint">👆 拖一拖转着看 · 滚轮放大缩小</div>
+  </div>
+</div>
+
+<div id="confetti"></div>
+
+<script src="cars.js?v=15"></script>
+<script src="vendor/three.min.js"></script>
+<script src="f40-3d.js?v=18"></script>
+<script type="module" src="race3d/bridge.js?v=1"></script>
+<script src="game.js?v=34"></script>
+</body>
+</html>

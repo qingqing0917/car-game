@@ -1,0 +1,57 @@
+.race3d-stage {
+  position: relative;
+  width: 100%;
+  height: min(78vh, 820px);
+  min-height: 520px;
+  overflow: hidden;
+  background: #9bb9ca;
+  isolation: isolate;
+}
+
+.race3d-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.race3d-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .75);
+}
+
+.race3d-position { position: absolute; top: 22px; left: 26px; font-size: 20px; font-weight: 800; }
+.race3d-progress { position: absolute; top: 54px; left: 26px; width: 190px; height: 5px; background: rgba(255,255,255,.24); }
+.race3d-progress i { display: block; width: 0; height: 100%; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.75); }
+.race3d-speed { position: absolute; right: 28px; bottom: 24px; text-align: right; }
+.race3d-speed strong { display: block; font-size: 54px; line-height: .86; }
+.race3d-speed span { display: block; margin-top: 9px; font-size: 11px; color: #d9e1e6; }
+.race3d-nitro { position: absolute; right: 28px; bottom: 102px; width: 112px; height: 6px; background: rgba(255,255,255,.22); }
+.race3d-nitro i { display: block; width: 100%; height: 100%; background: #58cfff; box-shadow: 0 0 12px #42c3ff; }
+.race3d-loading, .race3d-error { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(380px,80%); padding: 20px; background: rgba(12,18,24,.88); text-align: center; pointer-events: auto; }
+.race3d-loading i { display: block; width: 0; height: 4px; margin-top: 14px; background: #65d5ff; }
+.race3d-countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: 112px; font-weight: 900; }
+.race3d-error p { color: #cbd2d8; line-height: 1.5; }
+.race3d-error button { border: 0; padding: 10px 16px; color: #fff; background: #1978b8; cursor: pointer; }
+
+.race3d-speed-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: calc(var(--speed, 0) * .45 + var(--nitro, 0) * .35);
+  background: repeating-linear-gradient(168deg, transparent 0 18px, rgba(255,255,255,.2) 19px 20px, transparent 21px 42px);
+  mask-image: radial-gradient(ellipse 43% 65% at 50% 55%, transparent 60%, #000 100%);
+}
+
+@media (max-width: 900px) {
+  .race3d-stage { min-height: 440px; }
+  .race3d-speed strong { font-size: 42px; }
+  .race3d-position { font-size: 16px; }
+}

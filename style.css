@@ -1,0 +1,902 @@
+/* ═══════════ 比赛赛车场赛车 ═══════════ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0e1220;
+  --panel: #1a2137;
+  --panel-2: #232c4a;
+  --gold: #ffcf3f;
+  --blue: #38a8ff;
+  --red: #ff5252;
+  --green: #35d46a;
+  --text: #eef2ff;
+}
+
+html, body { height: 100%; }
+
+body {
+  background: radial-gradient(1200px 600px at 50% -10%, #1c2848 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
+}
+
+/* ---------- 顶栏 ---------- */
+#topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 22px;
+  background: rgba(10, 14, 28, .8);
+  border-bottom: 2px solid #2c3a66;
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(6px);
+}
+.logo { font-size: 22px; font-weight: 900; letter-spacing: 1px;
+  background: linear-gradient(90deg, #ffcf3f, #ff7b1c);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.trophy-box {
+  font-size: 20px; font-weight: 800;
+  background: linear-gradient(180deg, #3a2f10, #241d08);
+  border: 2px solid var(--gold); border-radius: 999px;
+  padding: 5px 18px; color: var(--gold);
+  box-shadow: 0 0 14px rgba(255, 207, 63, .35);
+}
+.trophy-box.pop { animation: trophyPop .5s ease; }
+@keyframes trophyPop { 40% { transform: scale(1.35); } }
+
+/* ---------- 屏幕切换 ---------- */
+.screen { display: none; max-width: 1060px; margin: 0 auto; padding: 18px 20px 48px; }
+.screen.active { display: block; animation: fadeIn .35s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } }
+
+.section-title { margin: 20px 4px 12px; font-size: 20px; }
+.section-title .hint { font-size: 13px; color: #93a2c8; font-weight: 400; }
+
+/* ---------- 车库卡片 ---------- */
+.car-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+
+.car-card {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 3px solid #33406e; border-radius: 18px;
+  padding: 12px 14px 14px; cursor: pointer; position: relative;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.car-card:hover { transform: translateY(-3px); }
+.car-card.selected { border-color: var(--blue); box-shadow: 0 0 18px rgba(56, 168, 255, .45); }
+.car-card.selected::after {
+  content: "✓ 出战"; position: absolute; top: 10px; right: 12px;
+  background: var(--blue); color: #fff; font-size: 12px; font-weight: 800;
+  padding: 3px 10px; border-radius: 999px;
+}
+.car-card.damaged { border-color: #ff6b55; box-shadow: inset 0 0 0 1px rgba(255, 107, 85, .3); }
+.car-card.damaged.selected::after { content: "需修理"; background: #ff6b55; }
+.car-card.locked { filter: saturate(.35) brightness(.75); cursor: default; }
+.car-card.locked:hover { transform: none; }
+
+.car-svg { width: 100%; height: auto; display: block; }
+.car-photo { filter: drop-shadow(0 7px 5px rgba(0,0,0,.32)); }
+.damage-ribbon {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(160, 32, 24, .92);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+.car-name { font-size: 16px; font-weight: 800; margin-top: 6px; }
+.car-brand { font-size: 12px; color: #93a2c8; letter-spacing: 1px; }
+.terrain-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #6b4424;
+  color: #ffd68a;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.amphibious-badge {
+  background: #145f73;
+  color: #aaf3ff;
+}
+.car-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.car-stars { color: var(--gold); font-size: 13px; letter-spacing: 2px; }
+.owned-label { color:#35d46a; font-weight:800; font-size:13px; }
+.car-broken-label { color:#ff8a78; font-weight:900; font-size:13px; }
+.wear-meter {
+  position: relative;
+  height: 18px;
+  margin-top: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(9, 13, 25, .75);
+  border: 1px solid rgba(147, 162, 200, .25);
+}
+.wear-meter span {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #dfe7ff;
+}
+.wear-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #35d46a, #ffcf3f 70%, #ff6b55);
+}
+.wear-meter.broken i { background: #ff6b55; }
+
+.repair-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+.repair-empty,
+.repair-card {
+  background: linear-gradient(180deg, #202944, #151c31);
+  border: 3px solid #33406e;
+  border-radius: 14px;
+  padding: 12px;
+}
+.repair-empty {
+  color: #aeb9d8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.repair-icon { font-size: 28px; }
+.repair-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: #8b4a36;
+}
+.repair-car { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.repair-car .car-svg { width: 112px; flex: 0 0 auto; }
+.repair-name { font-size: 15px; font-weight: 900; }
+.repair-damage { margin-top: 3px; font-size: 12px; color: #ffb2a6; font-weight: 800; }
+.repair-btn { flex: 0 0 auto; }
+
+.buy-btn {
+  border: 0; border-radius: 999px; padding: 7px 16px;
+  font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  background: linear-gradient(180deg, #ffd968, #f0a710); color: #4a2f00;
+  box-shadow: 0 3px 0 #8f6200;
+}
+.buy-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8f6200; }
+.buy-btn:disabled { background: #4a5578; color: #8b96b8; box-shadow: none; cursor: default; }
+
+/* ---------- 对手选车 ---------- */
+.opp-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.opp-chip {
+  flex: 0 0 auto; width: 150px; text-align: center;
+  background: var(--panel); border: 3px solid #33406e; border-radius: 14px;
+  padding: 8px 10px; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+}
+.opp-chip .car-svg { width: 120px; }
+.opp-chip.selected { border-color: var(--red); box-shadow: 0 0 14px rgba(255, 82, 82, .4); }
+.opp-chip .chip-name { font-size: 13px; font-weight: 700; margin-top: 2px; }
+.opp-chip.random-chip .dice { font-size: 44px; line-height: 64px; }
+
+/* ---------- 地图选择 ---------- */
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.map-card {
+  min-height: 86px;
+  border: 3px solid #33406e;
+  border-radius: 14px;
+  padding: 12px;
+  background: linear-gradient(180deg, #202944, #151c31);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.map-card:hover { transform: translateY(-2px); }
+.map-card.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 16px rgba(255, 207, 63, .34);
+}
+.map-card.selected::after {
+  content: "✓";
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #3d2900;
+  font-weight: 900;
+  line-height: 26px;
+  text-align: center;
+  flex: 0 0 auto;
+}
+.map-emoji { font-size: 34px; line-height: 1; width: 42px; text-align: center; }
+.map-info { display: flex; flex-direction: column; min-width: 0; }
+.map-name { font-size: 16px; font-weight: 900; }
+.map-desc { margin-top: 3px; font-size: 12px; line-height: 1.35; color: #aeb9d8; }
+
+/* ---------- 大按钮 ---------- */
+.start-wrap { text-align: center; margin-top: 26px; display: flex; gap: 16px; justify-content: center; }
+.big-btn {
+  border: 0; border-radius: 999px; padding: 16px 44px;
+  font-family: inherit; font-size: 22px; font-weight: 900; cursor: pointer;
+  background: linear-gradient(180deg, #4db5ff, #1877d2); color: #fff;
+  box-shadow: 0 5px 0 #0d4f92, 0 8px 24px rgba(56, 168, 255, .35);
+  transition: transform .1s;
+}
+.big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0d4f92; }
+.big-btn:disabled { background: #3d4666; color: #7c87a8; box-shadow: none; cursor: default; }
+.big-btn.go { background: linear-gradient(180deg, #4be07f, #17a548); box-shadow: 0 5px 0 #0b6e2e, 0 8px 24px rgba(53, 212, 106, .35); }
+.big-btn.go:disabled { background: #3d4666; box-shadow: none; }
+
+/* ---------- 比赛 ---------- */
+#screen-race { max-width: none; padding: 0; }
+#race-scene { position: relative; height: min(66vh, 560px); overflow: hidden; }
+
+/* 速度线：车越快两侧风驰线越明显，只在驾驶模式下显示（透明度由 JS 按车速控制） */
+.drive-speed-fx {
+  position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  opacity: 0; transition: opacity .12s linear;
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0 46px, rgba(255,255,255,.5) 46px 52px, transparent 52px 150px);
+  background-size: 100% 150px;
+  -webkit-mask-image: radial-gradient(ellipse 40% 62% at 50% 54%, transparent 62%, #000 100%);
+  mask-image: radial-gradient(ellipse 40% 62% at 50% 54%, transparent 62%, #000 100%);
+  will-change: background-position, opacity;
+}
+.drive-speed-fx.nitro {
+  background-image: repeating-linear-gradient(to bottom,
+    transparent 0 30px, rgba(150,205,255,.82) 30px 37px, transparent 37px 96px);
+  background-size: 100% 96px;
+}
+#race-scene:not(.drive-mode) .drive-speed-fx { display: none; }
+
+/* 俯视视角：地图自己绘制真实场景，关闭卡通云朵 */
+.sky { position: absolute; inset: 0; background: none; pointer-events: none; z-index: 9; }
+.cloud { position: absolute; width: 120px; height: 34px; border-radius: 999px;
+  background: rgba(255,255,255,.4); animation: cloudMove linear infinite; display: none; }
+.cloud::before { content: ""; position: absolute; width: 55px; height: 55px; border-radius: 50%;
+  background: inherit; top: -24px; left: 22px; }
+.c1 { top: 10%; animation-duration: 14s; }
+.c2 { top: 44%; transform: scale(.7); animation-duration: 10s; animation-delay: -4s; }
+.c3 { top: 72%; transform: scale(1.2); animation-duration: 20s; animation-delay: -9s; }
+@keyframes cloudMove { from { left: 105%; } to { left: -20%; } }
+.city { display: none; }
+
+#race-track {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255,255,255,.14), transparent 120px),
+    linear-gradient(155deg, #3c6b42 0%, #49664a 52%, #5b5745 100%);
+  overflow: hidden;
+}
+#race-track.map-snow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,.72) 0 2px, transparent 3px),
+    radial-gradient(circle at 42% 32%, rgba(255,255,255,.55) 0 2px, transparent 3px),
+    radial-gradient(circle at 73% 26%, rgba(255,255,255,.65) 0 2px, transparent 3px),
+    radial-gradient(circle at 22% 72%, rgba(255,255,255,.45) 0 2px, transparent 3px),
+    radial-gradient(circle at 84% 78%, rgba(255,255,255,.55) 0 2px, transparent 3px);
+  background-size: 180px 150px;
+  opacity: .95;
+}
+#race-track.map-desert::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,214,132,.12) 45%, transparent 70%);
+  animation: heatHaze 4s linear infinite;
+}
+#race-track.map-city::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(235,241,244,.20), transparent 38%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 72px);
+  opacity: .85;
+}
+#race-track.map-highway::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.18), transparent 36%),
+    repeating-linear-gradient(90deg, rgba(90,88,84,.16) 0 2px, transparent 2px 54px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 32px);
+  opacity: .9;
+}
+#race-track.map-water::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(255,255,255,.28) 0 2px, transparent 3px),
+    radial-gradient(circle at 72% 48%, rgba(255,255,255,.18) 0 2px, transparent 3px),
+    repeating-linear-gradient(115deg, rgba(207, 250, 255, .16) 0 3px, transparent 3px 38px);
+  background-size: 180px 140px, 220px 180px, 160px 160px;
+  animation: waterShimmer 4.2s linear infinite;
+}
+@keyframes waterShimmer {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 80px 30px, -60px 45px, 120px 80px; }
+}
+@keyframes sunGlow {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+@keyframes heatHaze {
+  from { transform: translateX(-30%); }
+  to { transform: translateX(30%); }
+}
+.finish-line {
+  position: absolute; top: 0; bottom: 0; right: 68px; width: 26px; z-index: 5;
+  background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 26px 26px;
+  box-shadow: 0 0 14px rgba(255,255,255,.35);
+}
+.finish-line::after {
+  content: "🏁"; position: absolute; top: -40px; left: -8px; font-size: 34px;
+}
+.drive-mode .finish-line, .drive-highway .finish-line { display: none; }
+/* 竖向驾驶：终点线是从上方压下来的横条 */
+.drive-finish {
+  position: absolute;
+  z-index: 5;
+  background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 26px 26px;
+  box-shadow: 0 0 16px rgba(255,255,255,.34);
+}
+.drive-finish::after {
+  content: "🏁";
+  position: absolute;
+  top: -8px;
+  left: -36px;
+  font-size: 30px;
+}
+/* 竖向驾驶时车体旋转了 -90°，名字标签转回来放在车旁边 */
+.drive-mode .racer .racer-tag {
+  top: 50%; left: auto; right: -14px;
+  transform: translateY(-50%) rotate(90deg);
+}
+#track-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+#weather-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 7;
+}
+.snowflake {
+  position: absolute;
+  top: -18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.95);
+  box-shadow: 0 0 8px rgba(255,255,255,.65);
+  animation: snowFall linear infinite;
+}
+@keyframes snowFall {
+  to { transform: translate(var(--drift), calc(100vh + 60px)); }
+}
+.sand-grain {
+  position: absolute;
+  left: -80px;
+  width: 80px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255,225,150,0), rgba(255,222,142,.75), rgba(255,225,150,0));
+  filter: blur(.3px);
+  animation: sandDrift linear infinite;
+}
+@keyframes sandDrift {
+  to { transform: translateX(calc(100vw + 180px)) translateY(-28px); }
+}
+.sand-weather.sandstorm::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background:
+    repeating-linear-gradient(105deg, rgba(255,225,150,.05) 0 18px, rgba(121,75,24,.16) 18px 34px),
+    radial-gradient(ellipse at 35% 45%, rgba(206,141,54,.42), transparent 60%);
+  filter: blur(1px);
+  animation: stormSweep 1.25s linear infinite;
+}
+@keyframes stormSweep {
+  from { transform: translateX(-8%); opacity: .45; }
+  to { transform: translateX(8%); opacity: .75; }
+}
+.mist-bank {
+  position: absolute;
+  left: -30%;
+  width: 46%;
+  height: 28px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(220, 251, 255, .72), rgba(220, 251, 255, 0) 70%);
+  filter: blur(8px);
+  animation: mistFloat linear infinite;
+}
+@keyframes mistFloat {
+  to { transform: translateX(180vw); }
+}
+.weather-alert {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(96, 56, 18, .82);
+  color: #ffe0a0;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 0 16px rgba(255, 204, 109, .35);
+}
+.racing .center-dash { animation: dashOff .4s linear infinite; }
+@keyframes dashOff { to { stroke-dashoffset: -32; } }
+
+#obstacle-layer { position: absolute; inset: 0; pointer-events: none; }
+#obstacle-layer .obs {
+  position: absolute; font-size: 26px; z-index: 5;
+  transform: translate(-50%, -80%);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.55));
+}
+#obstacle-layer .drive-obs {
+  font-size: 30px;
+  transform: translate(-50%, -56%);
+}
+/* 漂移胎痕：细、暗、半透明的短竖条，跟着路面往后退 */
+#obstacle-layer .drive-skid {
+  position: absolute; z-index: 3;
+  width: 5px; height: 20px; border-radius: 3px;
+  background: rgba(12,12,14,.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* 漂移中的车身：轻微发亮，配合甩尾角度 */
+.racer.drifting .car-holder { filter: brightness(1.06) saturate(1.1); }
+#obstacle-layer .boom {
+  position: absolute; font-size: 38px; z-index: 9;
+  transform: translate(-50%, -70%);
+  animation: boomPop .65s ease forwards;
+}
+@keyframes boomPop {
+  0% { transform: translate(-50%,-70%) scale(.3); opacity: 1; }
+  55% { transform: translate(-50%,-80%) scale(1.5); opacity: 1; }
+  100% { transform: translate(-50%,-95%) scale(1.1); opacity: 0; }
+}
+
+.racer { position: absolute; left: 0; top: 0; width: 130px; z-index: 6;
+  transform-origin: 65px 46px; will-change: transform; }
+.racer .car-holder { position: relative; z-index: 3; height: 54px; }
+.racer .car-holder .car-svg { width: 130px; height: auto; display: block;
+  /* 画的车头朝左，比赛向右跑，所以翻转过来 */
+  transform: scaleX(-1); }
+.racer .car-holder .car-photo { filter: drop-shadow(-5px 7px 4px rgba(0,0,0,.36)); }
+.racer.rear-view { transform-origin: 65px 150px; }
+.racer.rear-view .car-holder { height: 188px; }
+.racer.rear-view .car-holder .car-svg {
+  width: 122px;
+  margin-left: 4px;
+  transform: none;
+  filter: drop-shadow(0 14px 8px rgba(0,0,0,.42));
+}
+.drive-mode .racer.rear-view .racer-tag {
+  top: auto;
+  right: auto;
+  bottom: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.racing .racer .car-holder { animation: carBounce .18s ease-in-out infinite alternate; }
+@keyframes carBounce { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+/* 轮子的旋转由 game.js 在比赛循环里直接驱动（车速越快转越快） */
+
+/* 排气烟 */
+.smoke {
+  position: absolute; pointer-events: none; z-index: 5;
+  width: 12px; height: 12px; border-radius: 50%;
+  --smoke-x: -34px;
+  --smoke-y: -16px;
+  background:
+    radial-gradient(circle at 42% 40%, rgba(255,255,255,.74) 0 16%, transparent 17%),
+    radial-gradient(circle, rgba(218,223,231,.72) 0%, rgba(158,166,178,.4) 56%, transparent 100%);
+  box-shadow: 0 0 10px rgba(218,223,231,.18);
+  animation: smokePuff .95s ease-out forwards;
+}
+.smoke.big {
+  width: 19px; height: 19px;
+  background:
+    radial-gradient(circle at 36% 34%, rgba(255,255,255,.82) 0 15%, transparent 16%),
+    radial-gradient(circle, rgba(204,210,220,.86) 0%, rgba(116,124,138,.54) 58%, transparent 100%);
+}
+@keyframes smokePuff {
+  from { transform: translate(0, 0) scale(.55); opacity: .95; }
+  to   { transform: translate(var(--smoke-x), var(--smoke-y)) scale(3.05); opacity: 0; }
+}
+.smoke.down { animation-name: smokePuffDown; }
+@keyframes smokePuffDown {
+  from { transform: translate(0, 0) scale(.55); opacity: .95; }
+  to   { transform: translate(var(--smoke-x), var(--smoke-y)) scale(3.1); opacity: 0; }
+}
+.exhaust-fire {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  width: 18px;
+  height: 34px;
+  --fire-x: 0px;
+  --fire-y: 34px;
+  transform: translate(-50%, -12%);
+  filter:
+    drop-shadow(0 0 7px rgba(255, 206, 68, .95))
+    drop-shadow(0 0 15px rgba(255, 73, 0, .66));
+  animation: exhaustFireJet .22s ease-out forwards;
+}
+.exhaust-fire::before,
+.exhaust-fire::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 62% 62%;
+  transform-origin: 50% 8%;
+  clip-path: polygon(50% 100%, 18% 58%, 31% 18%, 50% 0, 70% 18%, 82% 58%);
+}
+.exhaust-fire::before {
+  background: linear-gradient(180deg, #fff8a8 0%, #ffb21d 42%, #ff3d00 72%, rgba(255,45,0,0) 100%);
+}
+.exhaust-fire::after {
+  inset: 6px 5px 10px;
+  background: linear-gradient(180deg, #fff 0%, #fff6bf 52%, rgba(255,255,255,0) 100%);
+  opacity: .9;
+}
+.exhaust-fire.big {
+  width: 28px;
+  height: 62px;
+  filter:
+    drop-shadow(0 0 9px rgba(255, 229, 96, 1))
+    drop-shadow(0 0 24px rgba(255, 71, 0, .86));
+  animation-duration: .32s;
+}
+@keyframes exhaustFireJet {
+  0% { transform: translate(-50%, -8%) scale(.55); opacity: .95; }
+  58% { transform: translate(calc(-50% + var(--fire-x)), calc(-8% + var(--fire-y) * .5)) scale(1.08); opacity: .82; }
+  100% { transform: translate(calc(-50% + var(--fire-x)), calc(-8% + var(--fire-y))) scale(.62); opacity: 0; }
+}
+/* 跳跃：一道弧线飞过障碍 */
+.racing .racer.jumping .car-holder { animation: jumpArc .55s cubic-bezier(.3,.6,.6,1); }
+@keyframes jumpArc {
+  0% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-48px) rotate(-7deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+/* 撞击：打滑摇晃 */
+.racing .racer.crashed .car-holder { animation: crashWiggle .7s ease; }
+@keyframes crashWiggle {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-9px) rotate(-14deg); }
+  50% { transform: translateY(0) rotate(10deg); }
+  75% { transform: translateY(-4px) rotate(-6deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+.racing .racer.offroad:not(.jumping):not(.crashed) .car-holder {
+  animation: dirtBounce .12s ease-in-out infinite alternate;
+  filter: drop-shadow(-8px 9px 4px rgba(80, 46, 20, .42));
+}
+@keyframes dirtBounce {
+  from { transform: translateY(1px) rotate(-.8deg); }
+  to { transform: translateY(-4px) rotate(.8deg); }
+}
+.racer.offroad .car-holder::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  bottom: 3px;
+  width: 42px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(130, 77, 31, .55), rgba(130, 77, 31, 0) 70%);
+  transform: rotate(-12deg);
+}
+.racer.water-running .car-holder::after,
+.racer.water-slow .car-holder::after {
+  content: "";
+  position: absolute;
+  left: -12px;
+  bottom: 0;
+  width: 54px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 25% 55%, rgba(218, 252, 255, .88), transparent 58%),
+    radial-gradient(ellipse at center, rgba(43, 190, 225, .58), rgba(43, 190, 225, 0) 72%);
+  transform: rotate(-10deg);
+  animation: waterSplash .18s ease-in-out infinite alternate;
+}
+.racer.water-slow .car-holder {
+  filter: saturate(.82) brightness(.88);
+}
+@keyframes waterSplash {
+  from { transform: translateY(1px) rotate(-10deg) scaleX(.85); opacity: .65; }
+  to { transform: translateY(-3px) rotate(-10deg) scaleX(1.12); opacity: .95; }
+}
+.racer .flame {
+  position: absolute;
+  left: -38px;
+  top: 28px;
+  width: 42px;
+  height: 20px;
+  font-size: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 100% 50%;
+  transition: opacity .08s;
+  z-index: 1;
+  filter:
+    drop-shadow(0 0 7px rgba(255, 159, 28, .95))
+    drop-shadow(0 0 16px rgba(255, 65, 0, .55));
+}
+.racer .flame::before,
+.racer .flame::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  border-radius: 999px 0 0 999px;
+  transform: translateY(-50%);
+}
+.racer .flame::before {
+  width: 42px;
+  height: 20px;
+  background:
+    radial-gradient(circle at 80% 50%, #fff4a8 0 16%, transparent 17%),
+    linear-gradient(90deg, rgba(255,45,0,0) 0%, #ff3b00 34%, #ff9f1c 68%, #fff26a 100%);
+  clip-path: polygon(0 50%, 24% 18%, 66% 0, 100% 50%, 66% 100%, 23% 82%);
+}
+.racer .flame::after {
+  width: 25px;
+  height: 9px;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #fff6bd 45%, #ffffff 100%);
+  opacity: .86;
+  clip-path: polygon(0 50%, 36% 12%, 100% 50%, 36% 88%);
+}
+.racer.boosting .flame { opacity: 1; animation: flameFlicker .105s infinite; }
+.racer.boosting .flame::before { animation: flameCore .16s infinite alternate; }
+.racer.boosting .flame::after { animation: flameHot .11s infinite alternate; }
+.racer.thrusting:not(.boosting) .flame {
+  opacity: .58;
+  transform: scale(.72);
+  animation: flameIdle .18s infinite alternate;
+}
+.drive-mode .racer.rear-view .flame {
+  left: 50%;
+  top: auto;
+  bottom: -34px;
+  width: 40px;
+  height: 58px;
+  transform: translateX(-50%) rotate(90deg);
+}
+.drive-mode .racer.rear-view.boosting .flame {
+  animation: flameFlickerDown .105s infinite;
+}
+.drive-mode .racer.rear-view.thrusting:not(.boosting) .flame {
+  opacity: .66;
+  animation: flameIdleDown .16s infinite alternate;
+}
+@keyframes flameFlicker {
+  0% { transform: scaleX(.94) scaleY(.92); }
+  50% { transform: translateX(-4px) scaleX(1.24) scaleY(1.05); }
+  100% { transform: translateX(-1px) scaleX(1.08) scaleY(.96); }
+}
+@keyframes flameFlickerDown {
+  0% { transform: translateX(-50%) rotate(90deg) scaleX(.94) scaleY(.92); }
+  50% { transform: translateX(-50%) translateY(4px) rotate(90deg) scaleX(1.24) scaleY(1.05); }
+  100% { transform: translateX(-50%) translateY(1px) rotate(90deg) scaleX(1.08) scaleY(.96); }
+}
+@keyframes flameCore {
+  from { filter: hue-rotate(-4deg) brightness(1); }
+  to { filter: hue-rotate(7deg) brightness(1.2); }
+}
+@keyframes flameHot {
+  from { transform: translateY(-50%) scaleX(.85); opacity: .72; }
+  to { transform: translateY(-50%) scaleX(1.15); opacity: .98; }
+}
+@keyframes flameIdle {
+  from { transform: translateX(-1px) scaleX(.68) scaleY(.72); }
+  to { transform: translateX(-4px) scaleX(.88) scaleY(.82); }
+}
+@keyframes flameIdleDown {
+  from { transform: translateX(-50%) rotate(90deg) scaleX(.68) scaleY(.72); }
+  to { transform: translateX(-50%) translateY(3px) rotate(90deg) scaleX(.88) scaleY(.82); }
+}
+.racer-tag {
+  position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 12px; font-weight: 800;
+  padding: 2px 11px; border-radius: 999px; color: #fff;
+}
+.racer-tag.you { background: rgba(24, 119, 210, .9); }
+.racer-tag.opp { background: rgba(210, 45, 45, .9); }
+
+#countdown {
+  position: absolute; inset: 0; display: none; z-index: 20;
+  align-items: center; justify-content: center;
+  font-size: 130px; font-weight: 900; color: var(--gold);
+  text-shadow: 0 0 40px rgba(255, 207, 63, .8), 0 6px 0 rgba(0,0,0,.4);
+}
+#countdown.show { display: flex; animation: countPunch .9s ease; }
+@keyframes countPunch { 0% { transform: scale(2.4); opacity: 0; } 30% { transform: scale(1); opacity: 1; } }
+
+/* ---------- 加速按钮 ---------- */
+.boost-bar { display: flex; gap: 14px; padding: 14px 20px 26px; max-width: 900px; margin: 0 auto; }
+.boost-btn,
+.steer-btn {
+  flex: 1; border: 0; border-radius: 20px; padding: 20px 10px;
+  font-family: inherit; font-size: 24px; font-weight: 900; color: #fff; cursor: pointer;
+  transition: transform .06s;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.steer-btn {
+  display: none;
+  flex: .72;
+  min-width: 76px;
+  font-size: 34px;
+  line-height: 1;
+  background: linear-gradient(180deg, #2fc48d, #0f8a61);
+  box-shadow: 0 6px 0 #086044;
+}
+.boost-btn small { display: block; font-size: 12px; font-weight: 400; opacity: .8; margin-top: 4px; }
+.boost-btn.you { background: linear-gradient(180deg, #4db5ff, #1877d2); box-shadow: 0 6px 0 #0d4f92; }
+.boost-btn.opp { background: linear-gradient(180deg, #ff7b6e, #d22d2d); box-shadow: 0 6px 0 #8f1414; }
+.boost-btn:disabled {
+  cursor: default;
+  opacity: .72;
+  filter: grayscale(.18);
+}
+.drive-mode ~ .boost-bar .boost-btn.opp {
+  display: none;
+}
+.drive-mode ~ .boost-bar .steer-btn {
+  display: block;
+}
+.drive-mode ~ .boost-bar .boost-btn.you {
+  flex: 1.1;
+}
+.boost-btn:active, .boost-btn.pressed,
+.steer-btn:active, .steer-btn.pressed { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.5) !important; }
+/* 前方有障碍：按钮变成黄色的"跳"按钮 */
+.boost-btn.jump-mode {
+  background: linear-gradient(180deg, #ffe066, #f5a623) !important;
+  box-shadow: 0 6px 0 #9a6400 !important;
+  color: #4a2f00;
+  animation: jumpPulse .45s infinite alternate;
+}
+@keyframes jumpPulse { to { filter: brightness(1.25); transform: scale(1.02); } }
+
+.race-tip { text-align: center; color: #93a2c8; font-size: 13px; padding: 0 20px 22px; }
+
+/* ---------- 弹窗 ---------- */
+#modal {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(5, 8, 18, .75); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+}
+#modal.hidden { display: none; }
+.modal-card {
+  width: min(560px, 92vw); max-height: 86vh; overflow-y: auto;
+  background: linear-gradient(180deg, #263156, #171f3a);
+  border: 3px solid var(--gold); border-radius: 24px;
+  padding: 28px 30px; text-align: center;
+  box-shadow: 0 0 60px rgba(255, 207, 63, .25);
+  animation: modalIn .35s ease;
+}
+@keyframes modalIn { from { transform: scale(.7); opacity: 0; } }
+.result-emoji { font-size: 64px; }
+.result-title { font-size: 32px; font-weight: 900; margin: 8px 0; }
+.result-title.win { color: var(--gold); }
+.result-title.lose { color: #9fb0d8; }
+.result-sub { font-size: 16px; color: #b9c6e8; margin-bottom: 6px; }
+.result-trophy { font-size: 22px; font-weight: 800; color: var(--gold); margin: 10px 0 4px; }
+.underdog { display: inline-block; background: #6b21a8; color: #fff; font-size: 14px;
+  font-weight: 800; padding: 4px 14px; border-radius: 999px; margin-top: 6px; }
+.repair-alert {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 107, 85, .14);
+  border: 2px solid rgba(255, 107, 85, .75);
+  color: #ffd4ce;
+  font-size: 14px;
+}
+.repair-alert-title { color: #fff; font-weight: 900; margin-bottom: 4px; }
+.modal-btns { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+.modal-btns .big-btn { font-size: 18px; padding: 13px 30px; }
+
+.suggest-box {
+  margin-top: 18px; padding: 14px;
+  background: rgba(255, 207, 63, .1); border: 2px dashed var(--gold); border-radius: 16px;
+}
+.suggest-box .sq { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.suggest-box .car-svg { width: 190px; }
+
+/* ---------- 3D 展厅 ---------- */
+#viewer3d {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(5, 8, 18, .8); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center;
+}
+#viewer3d.hidden { display: none; }
+.viewer3d-card {
+  width: min(720px, 94vw);
+  background: linear-gradient(180deg, #1c2340, #12172c);
+  border: 3px solid #e8481e; border-radius: 22px;
+  padding: 14px 16px 12px;
+  box-shadow: 0 0 60px rgba(232, 72, 30, .3);
+  animation: modalIn .3s ease;
+}
+.viewer3d-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.viewer3d-title { font-size: 18px; font-weight: 900; }
+#viewer3d-close {
+  border: 0; width: 34px; height: 34px; border-radius: 50%;
+  background: #313a5e; color: #fff; font-size: 16px; font-weight: 800;
+  cursor: pointer; font-family: inherit;
+}
+#viewer3d-close:hover { background: #45517e; }
+#viewer3d-canvas { width: 100%; height: min(52vh, 400px); border-radius: 14px; overflow: hidden; }
+#viewer3d-canvas canvas { display: block; }
+.viewer3d-hint { text-align: center; color: #93a2c8; font-size: 12px; padding-top: 8px; }
+
+/* 车库卡片上的 3D 按钮 */
+.btn-3d {
+  position: absolute; top: 10px; left: 12px; z-index: 2;
+  border: 0; border-radius: 999px; padding: 5px 12px;
+  font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  background: linear-gradient(180deg, #a78bfa, #6d3fd8); color: #fff;
+  box-shadow: 0 2px 0 #3c1e87;
+}
+.btn-3d:active { transform: translateY(2px); box-shadow: none; }
+
+/* ---------- 彩带 ---------- */
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+#confetti span {
+  position: absolute; top: -50px; font-size: 26px;
+  animation: confFall linear forwards;
+}
+@keyframes confFall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: .6; }
+}
+
+@media (max-width: 640px) {
+  .vs-flash { display: none; }
+  .big-btn { font-size: 18px; padding: 13px 28px; }
+  #countdown { font-size: 90px; }
+}

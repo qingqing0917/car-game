@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.claude/
+.superpowers/
+tmp/
+.DS_Store
+*.log
+
+# Downloaded plant atlases rejected for terrain use.
+assets/race3d/textures/grass-diffuse.jpg
+assets/race3d/textures/grass-normal.jpg
+assets/race3d/textures/grass-roughness.jpg
