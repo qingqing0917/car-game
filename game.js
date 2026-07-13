@@ -226,8 +226,12 @@ const RACE_REAR_IMAGES = {
   mammoth: { src: 'assets/cars/mammoth-rear.png', x: 0, y: 0, width: 300, height: 450 },
   trex: { src: 'assets/cars/trex-rear.png', x: 0, y: 0, width: 300, height: 450 },
   fordf50: { src: 'assets/cars/fordf50-rear.png', x: 0, y: 0, width: 300, height: 450 },
-  jaguarcx75: { src: 'assets/cars/jaguarcx75-race-perspective.png', x: -18, y: 0, width: 336, height: 450 },
-  hellcat: { src: 'assets/cars/hellcat-race-real.png', x: -22, y: -8, width: 344, height: 516 },
+  jaguarcx75: { src: 'assets/cars/jaguarcx75-race-top.png', x: 0, y: 0, width: 300, height: 450 },
+  tomahawk: { src: 'assets/cars/porsche-rear.png', x: 0, y: 0, width: 300, height: 450 },
+  panther: { src: 'assets/cars/wrangler-rear.png', x: 0, y: 0, width: 300, height: 450 },
+  hellcat: { src: 'assets/cars/gtr-rear.png', x: 0, y: 0, width: 300, height: 450 },
+  viper: { src: 'assets/cars/ferrari-rear.png', x: 0, y: 0, width: 300, height: 450 },
+  silverghost: { src: 'assets/cars/benzsedan-rear.png', x: 0, y: 0, width: 300, height: 450 },
 };
 
 function raceCarSVG(carId) {

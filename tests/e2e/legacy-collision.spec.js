@@ -32,26 +32,26 @@ async function startLegacyRace(page, {
   await page.waitForFunction(() => Boolean(window.__legacyRaceDebug));
 }
 
-test('little jaguar uses a clean perspective race image', async ({ page }, testInfo) => {
+test('little jaguar uses its top-view fallback race image', async ({ page }, testInfo) => {
   await startLegacyRace(page, { myCar: 'jaguarcx75' });
 
   await expect(page.locator('#racer-you')).toHaveClass(/rear-view/);
   await expect(page.locator('#racer-you .car-rear-photo image'))
-    .toHaveAttribute('href', /jaguarcx75-race-perspective\.png$/);
+    .toHaveAttribute('href', /jaguarcx75-race-top\.png$/);
   await expect(page.locator('#race-scene')).toHaveClass(/racing/, { timeout: 5000 });
   await page.waitForTimeout(800);
-  await page.screenshot({ path: testInfo.outputPath('jaguarcx75-clean-race.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('jaguarcx75-top-fallback-race.png'), fullPage: true });
 });
 
-test('hellcat uses a real top-view PNG race image', async ({ page }, testInfo) => {
+test('hellcat uses the GTR fallback rear race image', async ({ page }, testInfo) => {
   await startLegacyRace(page, { myCar: 'hellcat' });
 
   await expect(page.locator('#racer-you')).toHaveClass(/rear-view/);
   await expect(page.locator('#racer-you .car-rear-photo image'))
-    .toHaveAttribute('href', /hellcat-race-real\.png$/);
+    .toHaveAttribute('href', /gtr-rear\.png$/);
   await expect(page.locator('#race-scene')).toHaveClass(/racing/, { timeout: 5000 });
   await page.waitForTimeout(800);
-  await page.screenshot({ path: testInfo.outputPath('hellcat-real-race.png'), fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath('hellcat-gtr-fallback-race.png'), fullPage: true });
 });
 
 function snapshotAfterLaunch(page, delay) {
