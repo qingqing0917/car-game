@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════
-   比赛赛车场赛车 —— 游戏逻辑
+   赛车场 —— 游戏逻辑
    ═══════════════════════════════════════════════ */
 
 /* ---------- 车辆固定等级 ---------- */
@@ -226,6 +226,8 @@ const RACE_REAR_IMAGES = {
   mammoth: { src: 'assets/cars/mammoth-rear.png', x: 0, y: 0, width: 300, height: 450 },
   trex: { src: 'assets/cars/trex-rear.png', x: 0, y: 0, width: 300, height: 450 },
   fordf50: { src: 'assets/cars/fordf50-rear.png', x: 0, y: 0, width: 300, height: 450 },
+  jaguarcx75: { src: 'assets/cars/jaguarcx75-race-perspective.png', x: -18, y: 0, width: 336, height: 450 },
+  hellcat: { src: 'assets/cars/hellcat-race-real.png', x: -22, y: -8, width: 344, height: 516 },
 };
 
 function raceCarSVG(carId) {
@@ -1127,9 +1129,11 @@ function gotoRace() {
   });
   race.you = mkDriveRunner(race.myV, carById(race.myCar), 2, 1);
   race.opp = mkDriveRunner(race.oppV, carById(race.oppCar), 1, .93 + Math.random() * .08);
+  Object.assign(race.opp, { launchT: 0, targetLane: race.opp.lane, laneTimer: 1.25 });
   race.running = false;
   race.ended = false;
   race.driveMode = true;
+  race.carCollisionCooldown = 0;
   Object.assign(driveKeys, { up: false, down: false, left: false, right: false, nitro: false });
   cancelAnimationFrame(raceLoop);
   clearTimeout(cdTimer);
@@ -1224,6 +1228,8 @@ function startHighwayDrive() {
     const oppY = race.drive.playerY - (race.opp.progress - race.you.progress) * race.drive.scale;
     placeDriveCar('#racer-you', race.you, race.drive.playerY);
     placeDriveCar('#racer-opp', race.opp, oppY);
+    race.carCollisionCooldown = Math.max(0, race.carCollisionCooldown - dt);
+    resolveDriveCarCollision();
     spinWheels('#racer-you', race.you, race.you.speed, dt);
     spinWheels('#racer-opp', race.opp, race.opp.speed, dt);
     renderDriveObjects();
@@ -1256,6 +1262,11 @@ function updateDrivePlayer(r, dt) {
   r.crashT = Math.max(0, r.crashT - dt);
   if (driveKeys.left) r.lane = Math.max(0, r.lane - r.handling * dt);
   if (driveKeys.right) r.lane = Math.min(race.drive.laneCount - 1, r.lane + r.handling * dt);
+  if (!driveKeys.left && !driveKeys.right) {
+    const targetLane = Math.round(r.lane);
+    r.lane += Math.sign(targetLane - r.lane)
+      * Math.min(Math.abs(targetLane - r.lane), r.handling * dt);
+  }
   r.lane = Math.max(0, Math.min(race.drive.laneCount - 1, r.lane));
   const laneIndex = Math.round(r.lane);
   if (Math.abs(r.lane - laneIndex) < .08) r.lane = laneIndex;
@@ -1279,11 +1290,8 @@ function updateDrivePlayer(r, dt) {
   applyWaterSurface(r, '#racer-you', dt);
   r.progress += r.speed * dt;
 
-  // ── 离心力：弯道把车往外侧推，玩家用 ←/→ 对抗（温和，不至于开不动）──
   const curve = curveAt(r.progress);
-  const push = curve * DRIVE_CENTRIFUGAL * (r.speed / 260) * dt;
-  r.lane = Math.max(0, Math.min(race.drive.laneCount - 1, r.lane + push));
-  // 被推到最外道还在高速过弯 → 轻微刮蹭（不爆炸）
+  // 玩家主动开到最外道并高速过弯时会轻微刮蹭（不爆炸）。
   const atEdge = (r.lane <= 0.001 || r.lane >= race.drive.laneCount - 1.001);
   if (atEdge && Math.abs(curve) > 1 && r.speed > 150 && r.crashT <= 0) {
     r.crashT = 0.25;
@@ -1366,6 +1374,7 @@ function driveSpeedFx(you, dt) {
 
 function updateDriveOpponent(r, dt) {
   if (r.finished) return;
+  r.launchT = (r.launchT || 0) + dt;
   // 对手每隔一会儿随机换条道，像真的在跟你飙车（不作弊：速度上限还是它自己引擎决定的）
   r.laneTimer = (r.laneTimer || 0) - dt;
   if (r.targetLane == null || r.laneTimer <= 0) {
@@ -1377,7 +1386,8 @@ function updateDriveOpponent(r, dt) {
   const bias = -Math.sign(curve) * Math.min(1, Math.abs(curve) / CURVE_SHARP_MAG) * 0.9;
   const targetLane = Math.max(0, Math.min(race.drive.laneCount - 1, r.targetLane + bias));
   r.lane += Math.sign(targetLane - r.lane) * Math.min(Math.abs(targetLane - r.lane), r.handling * .5 * dt);
-  const targetSpeed = r.maxSpeed * .97;
+  const launchFactor = Math.max(0, Math.min(1, (r.launchT - .35) / .65));
+  const targetSpeed = r.maxSpeed * .97 * launchFactor;
   r.speed += Math.sign(targetSpeed - r.speed) * Math.min(Math.abs(targetSpeed - r.speed), r.accel * .6 * dt);
   applyWaterSurface(r, '#racer-opp', dt);
   r.progress += r.speed * dt;
@@ -1418,6 +1428,72 @@ function checkDriveCollisions(r, sel) {
       setTimeout(() => boomEl.remove(), 750);
     }
   });
+}
+
+function driveCarBodyRect(sel) {
+  const rect = $(`${sel} .car-holder`).getBoundingClientRect();
+  return {
+    left: rect.left,
+    right: rect.right,
+    top: rect.top,
+    bottom: rect.bottom,
+  };
+}
+
+function driveCarsSnapshot() {
+  return {
+    you: {
+      rect: driveCarBodyRect('#racer-you'),
+      speed: race.you.speed,
+      progress: race.you.progress,
+      lane: race.you.lane,
+    },
+    opponent: {
+      rect: driveCarBodyRect('#racer-opp'),
+      speed: race.opp.speed,
+      progress: race.opp.progress,
+      lane: race.opp.lane,
+    },
+  };
+}
+
+function placeBothDriveCars() {
+  const oppY = race.drive.playerY - (race.opp.progress - race.you.progress) * race.drive.scale;
+  placeDriveCar('#racer-you', race.you, race.drive.playerY);
+  placeDriveCar('#racer-opp', race.opp, oppY);
+}
+
+function resolveDriveCarCollision() {
+  if (!race?.you || !race?.opp || !race.driveMode) return false;
+  if (Math.abs(race.you.lane - race.opp.lane) >= 0.7) return false;
+  const youRect = driveCarBodyRect('#racer-you');
+  const oppRect = driveCarBodyRect('#racer-opp');
+  const overlapX = Math.min(youRect.right, oppRect.right) - Math.max(youRect.left, oppRect.left);
+  const overlapY = Math.min(youRect.bottom, oppRect.bottom) - Math.max(youRect.top, oppRect.top);
+  if (overlapX <= 0 || overlapY <= 0) return false;
+
+  const playerIsFront = race.you.progress > race.opp.progress;
+  const front = playerIsFront ? race.you : race.opp;
+  const rear = playerIsFront ? race.opp : race.you;
+  const relativeSpeed = Math.max(0, rear.speed - front.speed);
+  rear.progress = Math.max(0, rear.progress - (overlapY + 10) / race.drive.scale);
+  rear.speed = Math.min(rear.speed, Math.max(0, front.speed * 0.82));
+  front.speed = Math.min(front.maxSpeed, front.speed + relativeSpeed * 0.08);
+  rear.crashT = Math.max(rear.crashT || 0, 0.35);
+  front.crashT = Math.max(front.crashT || 0, 0.18);
+  placeBothDriveCars();
+
+  if (race.carCollisionCooldown <= 0) {
+    ['#racer-you', '#racer-opp'].forEach((sel) => {
+      const el = $(sel);
+      el.classList.remove('crashed');
+      void el.offsetWidth;
+      el.classList.add('crashed');
+    });
+    crashSound();
+    race.carCollisionCooldown = 0.45;
+  }
+  return true;
 }
 
 function updateDriveFinish(r, t) {
@@ -1654,3 +1730,26 @@ function flashBtn(sel) {
 /* ═══════════ 启动 ═══════════ */
 loadSave();
 renderGarage();
+
+if (['127.0.0.1', 'localhost'].includes(location.hostname)) {
+  window.__legacyRaceDebug = {
+    setPlayerLane(lane) {
+      race.you.lane = Math.max(0, Math.min(race.drive.laneCount - 1, lane));
+      placeDriveCar('#racer-you', race.you, race.drive.playerY);
+      return driveCarsSnapshot();
+    },
+    forceOverlap() {
+      cancelAnimationFrame(raceLoop);
+      clearTimeout(cdTimer);
+      race.running = false;
+      Object.assign(race.you, { lane: 1, progress: 900, speed: 220 });
+      Object.assign(race.opp, { lane: 1, targetLane: 1, progress: 930, speed: 100 });
+      race.you.x = race.drive.laneXs[1];
+      race.opp.x = race.drive.laneXs[1];
+      placeBothDriveCars();
+      return driveCarsSnapshot();
+    },
+    resolveCollision: resolveDriveCarCollision,
+    snapshot: driveCarsSnapshot,
+  };
+}

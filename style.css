@@ -1,4 +1,4 @@
-/* ═══════════ 比赛赛车场赛车 ═══════════ */
+/* ═══════════ 赛车场 ═══════════ */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -70,8 +70,15 @@ body {
 }
 .car-card.damaged { border-color: #ff6b55; box-shadow: inset 0 0 0 1px rgba(255, 107, 85, .3); }
 .car-card.damaged.selected::after { content: "需修理"; background: #ff6b55; }
-.car-card.locked { filter: saturate(.35) brightness(.75); cursor: default; }
+.car-card.locked { cursor: default; }
 .car-card.locked:hover { transform: none; }
+.car-card.locked > .car-svg,
+.car-card.locked > .car-name,
+.car-card.locked > .car-brand,
+.car-card.locked .car-stars {
+  filter: saturate(.35) brightness(.75);
+  opacity: .72;
+}
 
 .car-svg { width: 100%; height: auto; display: block; }
 .car-photo { filter: drop-shadow(0 7px 5px rgba(0,0,0,.32)); }
@@ -178,7 +185,30 @@ body {
 .buy-btn:disabled { background: #4a5578; color: #8b96b8; box-shadow: none; cursor: default; }
 
 /* ---------- 对手选车 ---------- */
-.opp-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.opp-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 2px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 207, 63, .78) rgba(15, 21, 39, .72);
+}
+.opp-row::-webkit-scrollbar {
+  height: 8px;
+}
+.opp-row::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: rgba(15, 21, 39, .72);
+  box-shadow: inset 0 0 0 1px rgba(147, 162, 200, .18);
+}
+.opp-row::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38a8ff, #ffcf3f);
+  box-shadow: 0 0 10px rgba(255, 207, 63, .28);
+}
+.opp-row::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #66bdff, #ffdb68);
+}
 .opp-chip {
   flex: 0 0 auto; width: 150px; text-align: center;
   background: var(--panel); border: 3px solid #33406e; border-radius: 14px;
@@ -518,8 +548,6 @@ body {
   left: 50%;
   transform: translateX(-50%);
 }
-.racing .racer .car-holder { animation: carBounce .18s ease-in-out infinite alternate; }
-@keyframes carBounce { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
 /* 轮子的旋转由 game.js 在比赛循环里直接驱动（车速越快转越快） */
 
 /* 排气烟 */
@@ -844,9 +872,10 @@ body {
 .suggest-box {
   margin-top: 18px; padding: 14px;
   background: rgba(255, 207, 63, .1); border: 2px dashed var(--gold); border-radius: 16px;
+  text-align: center;
 }
 .suggest-box .sq { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
-.suggest-box .car-svg { width: 190px; }
+.suggest-box .car-svg { width: 190px; margin: 8px auto 12px; }
 
 /* ---------- 3D 展厅 ---------- */
 #viewer3d {

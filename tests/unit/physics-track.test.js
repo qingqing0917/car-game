@@ -6,6 +6,24 @@ import { locateOnTrack } from '../../race3d/track/definition.js';
 import { createVehicle } from '../../race3d/vehicle/create-vehicle.js';
 
 describe('track physics', () => {
+  it('keeps the vehicle collider close to the visible body size', async () => {
+    const physics = await createPhysicsWorld();
+    const model = new THREE.Group();
+    model.add(new THREE.Mesh(new THREE.BoxGeometry(2, 1, 4), new THREE.MeshBasicMaterial()));
+    const vehicle = createVehicle({
+      RAPIER: physics.RAPIER,
+      world: physics.world,
+      model,
+      adapter: { scale: 1, wheels: [] },
+      start: { position: new THREE.Vector3(), yaw: 0 },
+    });
+    const { colliderSize } = vehicle.getTelemetry();
+    expect(colliderSize.halfWidth).toBeGreaterThanOrEqual(2 * 0.44);
+    expect(colliderSize.halfLength).toBeGreaterThanOrEqual(4 * 0.47);
+    vehicle.dispose();
+    physics.dispose();
+  });
+
   it('supports a vehicle at the starting road surface', async () => {
     const physics = await createPhysicsWorld();
     const track = buildTrack({

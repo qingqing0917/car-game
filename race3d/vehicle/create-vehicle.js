@@ -36,9 +36,9 @@ export function createVehicle({ RAPIER, world, model, adapter, start, tuning = {
   );
   body.setEnabledRotations(false, true, false, true);
 
-  const halfWidth = Math.max(0.82, normalized.size.x * 0.34);
+  const halfWidth = Math.max(0.86, normalized.size.x * 0.44);
   const halfHeight = Math.max(0.42, normalized.size.y * 0.34);
-  const halfLength = Math.max(1.65, normalized.size.z * 0.34);
+  const halfLength = Math.max(1.82, normalized.size.z * 0.47);
   world.createCollider(
     RAPIER.ColliderDesc.roundCuboid(halfWidth, halfHeight, halfLength, 0.12)
       .setFriction(0.01)

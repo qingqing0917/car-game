@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赛车场短视频封面</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; }
+  body {
+    display: grid;
+    place-items: center;
+    background: #111827;
+    font-family: "PingFang SC", "Microsoft YaHei", "Yuanti SC", sans-serif;
+  }
+  .cover {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(circle at 50% 12%, rgba(255, 215, 83, .34), transparent 20%),
+      radial-gradient(circle at 14% 36%, rgba(49, 187, 255, .35), transparent 24%),
+      radial-gradient(circle at 86% 43%, rgba(255, 74, 74, .3), transparent 24%),
+      linear-gradient(180deg, #121a31 0%, #172542 34%, #141923 64%, #0b0e14 100%);
+  }
+  .speed-lines {
+    position: absolute;
+    inset: 0;
+    opacity: .36;
+    background:
+      repeating-linear-gradient(112deg, transparent 0 54px, rgba(255,255,255,.18) 55px 59px, transparent 60px 132px);
+    transform: translateX(-90px);
+  }
+  .top-glow {
+    position: absolute;
+    left: 50%;
+    top: -180px;
+    width: 980px;
+    height: 520px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(255, 211, 70, .46), rgba(255, 211, 70, .08) 58%, transparent 72%);
+    filter: blur(12px);
+  }
+  .badge-row {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    top: 92px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 900;
+    font-size: 34px;
+    letter-spacing: 0;
+  }
+  .badge {
+    padding: 16px 28px;
+    border: 3px solid rgba(255, 255, 255, .22);
+    border-radius: 999px;
+    background: rgba(8, 12, 24, .58);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .24);
+  }
+  .title {
+    position: absolute;
+    top: 188px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 190px;
+    line-height: .92;
+    font-weight: 1000;
+    letter-spacing: 0;
+    color: #ffe66b;
+    text-shadow:
+      0 7px 0 #b23a16,
+      0 16px 34px rgba(0, 0, 0, .58),
+      0 0 34px rgba(255, 210, 70, .38);
+  }
+  .subtitle {
+    position: absolute;
+    top: 386px;
+    left: 84px;
+    right: 84px;
+    text-align: center;
+    color: #f6fbff;
+    font-size: 52px;
+    font-weight: 900;
+    text-shadow: 0 5px 16px rgba(0, 0, 0, .48);
+  }
+  .track {
+    position: absolute;
+    left: -170px;
+    right: -170px;
+    bottom: -140px;
+    height: 840px;
+    background:
+      linear-gradient(90deg, transparent 0 39%, rgba(255,255,255,.9) 39.5% 40.4%, transparent 40.7% 59.2%, rgba(255,255,255,.9) 59.6% 60.5%, transparent 61%),
+      repeating-linear-gradient(0deg, transparent 0 72px, rgba(255, 214, 62, .95) 72px 116px, transparent 116px 190px),
+      linear-gradient(90deg, #1a1d24, #303641 48%, #1a1d24);
+    border-top: 12px solid rgba(255,255,255,.2);
+    transform: perspective(780px) rotateX(58deg);
+    transform-origin: bottom center;
+    box-shadow: 0 -24px 60px rgba(0, 0, 0, .55);
+  }
+  .water {
+    position: absolute;
+    left: -90px;
+    right: -90px;
+    bottom: 550px;
+    height: 260px;
+    background:
+      repeating-linear-gradient(-8deg, rgba(255,255,255,.16) 0 8px, transparent 9px 42px),
+      linear-gradient(180deg, rgba(65, 206, 255, .76), rgba(28, 109, 205, .62));
+    border-top: 5px solid rgba(255,255,255,.28);
+    border-bottom: 5px solid rgba(255,255,255,.2);
+    transform: skewY(-6deg);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, .38);
+  }
+  .cars {
+    position: absolute;
+    inset: 0;
+  }
+  .car {
+    position: absolute;
+    display: block;
+    filter: drop-shadow(0 24px 22px rgba(0,0,0,.55));
+  }
+  .car img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .car-back-left {
+    width: 650px;
+    left: 42px;
+    top: 668px;
+    opacity: .94;
+  }
+  .car-back-right {
+    width: 640px;
+    right: 38px;
+    top: 744px;
+    opacity: .96;
+  }
+  .car-main {
+    width: 900px;
+    left: 50%;
+    top: 884px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 30px 26px rgba(0,0,0,.62));
+  }
+  .car-luxury {
+    width: 560px;
+    left: 260px;
+    top: 1190px;
+    opacity: .96;
+  }
+  .feature-strip {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    bottom: 176px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .feature {
+    min-height: 118px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 20px 12px;
+    border: 3px solid rgba(255, 255, 255, .2);
+    border-radius: 28px;
+    background: rgba(9, 14, 28, .76);
+    color: #f8fbff;
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 1000;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, .32);
+  }
+  .cta {
+    position: absolute;
+    left: 98px;
+    right: 98px;
+    bottom: 54px;
+    height: 88px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffdf5f, #ff8e22);
+    color: #411900;
+    font-size: 42px;
+    font-weight: 1000;
+    box-shadow: 0 12px 0 #8f3d04, 0 22px 44px rgba(0,0,0,.38);
+  }
+  .flag {
+    position: absolute;
+    width: 230px;
+    height: 170px;
+    top: 456px;
+    opacity: .3;
+    background:
+      conic-gradient(#fff 25%, #171717 0 50%, #fff 0 75%, #171717 0) 0 0 / 56px 56px;
+    transform: rotate(-8deg);
+  }
+  .flag.left { left: 42px; }
+  .flag.right { right: 42px; transform: rotate(8deg); }
+</style>
+</head>
+<body>
+  <main class="cover" aria-label="赛车场短视频封面">
+    <div class="speed-lines"></div>
+    <div class="top-glow"></div>
+    <div class="badge-row">
+      <div class="badge">🏁 竞速</div>
+      <div class="badge">🏆 奖杯</div>
+    </div>
+    <div class="title">赛车场</div>
+    <div class="subtitle">水陆狂飙 · 修理站挑战</div>
+    <div class="flag left"></div>
+    <div class="flag right"></div>
+    <div class="water"></div>
+    <div class="track"></div>
+    <div class="cars">
+      <picture class="car car-back-left">
+        <img src="assets/cars/trex-realistic-v7.png" alt="道奇霸王龙皮卡">
+      </picture>
+      <picture class="car car-back-right">
+        <img src="assets/cars/hellcat-realistic-v7.png" alt="道奇地狱猫">
+      </picture>
+      <picture class="car car-main">
+        <img src="assets/cars/panther-realistic-v2.png" alt="水陆豹 Panther XL">
+      </picture>
+      <picture class="car car-luxury">
+        <img src="assets/cars/silverghost-realistic-v9.png" alt="劳斯莱斯银魅">
+      </picture>
+    </div>
+    <div class="feature-strip">
+      <div class="feature">水里也能开</div>
+      <div class="feature">50局会损坏</div>
+      <div class="feature">1奖杯修车</div>
+    </div>
+    <div class="cta">选车开跑，冲第一！</div>
+  </main>
+</body>
+</html>
