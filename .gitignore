@@ -4,6 +4,7 @@ test-results/
 playwright-report/
 .claude/
 .superpowers/
+.worktrees/
 tmp/
 .DS_Store
 *.log
